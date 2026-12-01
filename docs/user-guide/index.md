@@ -21,6 +21,7 @@ The Loss Prevention Pipeline System is an open-source reference implementation f
 How It Works <./how-it-works>
 Benchmarking <./lp-benchmarking>
 Loss Prevention on WSL2 <./wsl2-guides>
+Release Notes <release-notes>
 
 :::
 hide_directive-->
