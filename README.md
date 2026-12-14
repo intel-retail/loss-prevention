@@ -453,8 +453,9 @@ An integrated **MediaMTX** RTSP server (`rtsp-streamer` container) streams the s
 | `rabbitmq` | Message broker for VLM workload | 5672, 15672 | Requires credentials |
 | `minio-service` | Object storage for frames | 4000, 4001 | S3-compatible storage |
 | `model-downloader` | Downloads AI models | - | Runs once at startup |
-| `lp-vlm-workload-handler` | VLM inference processor | - | GPU/CPU inference |
-| `vlm-pipeline-runner` | VLM pipeline orchestrator | - | Requires DISPLAY variable |
+| `ovms-vlm` | OpenVINO Model Server for the VLM | 8002 | `vlm` Compose profile; started only when the camera config maps an `lp_vlm` workload |
+| `lp-vlm-workload-handler` | VLM inference processor | - | GPU/CPU inference; `vlm` Compose profile |
+| `vlm-pipeline-runner` | VLM pipeline orchestrator | - | Requires DISPLAY variable; `vlm` Compose profile |
 | `lp-pipeline-runner` | Main inference pipeline | - | Supports CPU/GPU/NPU |
 | `lp-mcp-service` | MCP server exposing loss events and age-range results to AI agents | 9100 | Optional; `mcp` Compose profile — see [LP MCP service](#lp-mcp-service) |
 
