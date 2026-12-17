@@ -31,6 +31,8 @@ services:
   rabbitmq:
     image: rabbitmq:3-management
     container_name: rabbitmq
+    # Only the VLM services publish to or consume from RabbitMQ.
+    profiles: ["vlm"]
     ports:
       - "5672:5672" # AMQP port
       - "15672:15672" # Management UI port
@@ -48,6 +50,8 @@ services:
 
   minio-service:
     image: chainguard/minio@sha256:cb84dfa704c648c4b14858aa288576bb1cf756a9b326112a0934db00e87d0bb8
+    # Only the VLM services store frames and results in MinIO.
+    profiles: ["vlm"]
     ports:
       - "${MINIO_API_HOST_PORT}:80"
       - "${MINIO_CONSOLE_HOST_PORT}:81"

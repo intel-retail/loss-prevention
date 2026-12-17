@@ -4,6 +4,7 @@
 
 - Ubuntu 24.04 or newer (Linux recommended), Desktop edition (or Server edition with GUI installed).
 - [Docker](https://docs.docker.com/engine/install/)
+- [Docker Compose](https://docs.docker.com/compose/install/linux/) v2.20 or newer (`docker compose version`); the stack uses Compose profiles and optional `depends_on` (`required: false`). `make down-lp` enables every profile, so teardown removes VLM and MCP containers on any supported version.
 - [Make](https://www.gnu.org/software/make/) (`sudo apt install make`)
 - **Python 3** (`sudo apt install python3`) - required for video download and validation scripts
 - Intel hardware (CPU, iGPU, dGPU, NPU)

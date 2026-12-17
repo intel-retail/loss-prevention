@@ -49,12 +49,6 @@ if [ ! -f "$pipeline_file" ]; then
     exit 1
 fi
 
-# -----------------------------
-# Prepare result directory
-# -----------------------------
-results_dir="/home/pipeline-server/results"
-mkdir -p "$results_dir"
-
 # Count source elements (filesrc or rtspsrc) to determine number of streams
 # grep -c already prints 0 on no match; `|| true` only absorbs its exit status.
 source_count=$(grep -E -i -c "(filesrc|rtspsrc)" "$pipeline_file" || true)
@@ -65,6 +59,12 @@ if [[ "$source_count" -eq 0 ]]; then
     echo "################# No LP cameras in ${CAMERA_STREAM:-camera config}; nothing to run ###################"
     exit 0
 fi
+
+# -----------------------------
+# Prepare result directory
+# -----------------------------
+results_dir="/home/pipeline-server/results"
+mkdir -p "$results_dir"
 
 # DEBUG: Print first few lines of pipeline file to understand format
 echo "===== DEBUG: First 5 lines of pipeline file ====="

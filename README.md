@@ -130,6 +130,7 @@ The stream-density benchmark resolves the effective target FPS for each camera u
 
 - Ubuntu 24.04 or newer (Linux recommended), Desktop edition (or Server + GUI).
 - [Docker](https://docs.docker.com/engine/install/)
+- [Docker Compose](https://docs.docker.com/compose/install/linux/) v2.20 or newer (`docker compose version`); the stack uses Compose profiles and optional `depends_on` (`required: false`). `make down-lp` enables every profile, so teardown removes VLM and MCP containers on any supported version.
 - [Make](https://www.gnu.org/software/make/) (`sudo apt install make`)
 - **Python 3** (`sudo apt install python3`) - required for video download and validation scripts
 - Intel hardware (CPU, iGPU, dGPU, NPU) + drivers:
@@ -450,14 +451,16 @@ An integrated **MediaMTX** RTSP server (`rtsp-streamer` container) streams the s
 | Service | Purpose | Port | Notes |
 | ------- | ------- | ---- | ----- |
 | `rtsp-streamer` | RTSP video streaming server | 8554 | Streams videos from sample-media |
-| `rabbitmq` | Message broker for VLM workload | 5672, 15672 | Requires credentials |
-| `minio-service` | Object storage for frames | 4000, 4001 | S3-compatible storage |
+| `rabbitmq` | Message broker for VLM workload | 5672, 15672 | Requires credentials; `vlm` Compose profile |
+| `minio-service` | Object storage for frames | 4000, 4001 | S3-compatible storage; `vlm` Compose profile |
 | `model-downloader` | Downloads AI models | - | Runs once at startup |
 | `ovms-vlm` | OpenVINO Model Server for the VLM | 8002 | `vlm` Compose profile; started only when the camera config maps an `lp_vlm` workload |
 | `lp-vlm-workload-handler` | VLM inference processor | - | GPU/CPU inference; `vlm` Compose profile |
 | `vlm-pipeline-runner` | VLM pipeline orchestrator | - | Requires DISPLAY variable; `vlm` Compose profile |
 | `lp-pipeline-runner` | Main inference pipeline | - | Supports CPU/GPU/NPU |
 | `lp-mcp-service` | MCP server exposing loss events and age-range results to AI agents | 9100 | Optional; `mcp` Compose profile — see [LP MCP service](#lp-mcp-service) |
+
+The Makefile selects the Compose profiles for each target. When running `docker compose` directly, enable them yourself, for example `COMPOSE_PROFILES=mcp,vlm docker compose -f src/docker-compose.yml up -d` for a VLM camera config; without `vlm`, the VLM services, RabbitMQ and MinIO are not started.
 
 All services run on `my_network` bridge network for DNS resolution;use `rtsp-streamer`, `rabbitmq`, `minio-service` as hostnames for inter-service communication
 

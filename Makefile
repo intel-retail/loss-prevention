@@ -112,7 +112,7 @@ else
 endif
 
 comma := ,
-# ovms-vlm, lp-vlm-workload-handler and vlm-pipeline-runner are in the vlm Compose profile.
+# The VLM services, rabbitmq and minio-service are in the vlm Compose profile.
 VLM_PROFILE := $(if $(filter 1,$(LP_VLM_WORKLOAD_ENABLED)),vlm)
 
 PRINT_CAMERA_ABOUT = print_camera_about() { \
@@ -242,7 +242,7 @@ check-device-env:
 
 # Benchmarks use the same compose file without the mcp profile, so the MCP is excluded there.
 run run-render-mode run-lp: export COMPOSE_PROFILES = mcp$(if $(VLM_PROFILE),$(comma)$(VLM_PROFILE))
-benchmark benchmark-stream-density: export COMPOSE_PROFILES = $(VLM_PROFILE)
+benchmark benchmark-stream-density benchmark-quickstart: export COMPOSE_PROFILES = $(VLM_PROFILE)
 # All profiles, so containers left by either a VLM or non-VLM run are removed.
 down-lp: export COMPOSE_PROFILES = mcp,vlm
 
