@@ -111,6 +111,10 @@ else
 	STREAM_LOOP_VALUE := true
 endif
 
+comma := ,
+# The VLM services, rabbitmq and minio-service are in the vlm Compose profile.
+VLM_PROFILE := $(if $(filter 1,$(LP_VLM_WORKLOAD_ENABLED)),vlm)
+
 PRINT_CAMERA_ABOUT = print_camera_about() { \
 	python3 -c 'import json, sys; \
 exec("try:\n    with open(sys.argv[1], encoding=\"utf-8\") as config_file:\n        config = json.load(config_file)\nexcept (OSError, ValueError):\n    config = {}"); \
@@ -148,6 +152,7 @@ build-model-downloader: | validate-pipeline-config
 	docker build --build-arg HTTPS_PROXY=${HTTPS_PROXY} --build-arg HTTP_PROXY=${HTTP_PROXY} -t $(REGISTRY_MODEL_DOWNLOADER) -f docker/Dockerfile.downloader .
 	@echo "assets downloader completed"
 
+build-lp-images: export COMPOSE_PROFILES = vlm
 build-lp-images:
 	@echo "Building loss prevention images"
 	docker compose -f src/$(DOCKER_COMPOSE) build
@@ -235,8 +240,11 @@ check-device-env:
 	fi
 	@echo "[INFO] Environment configuration valid"
 
-# Benchmarks use the same compose file without this profile, so the MCP is excluded there.
-run run-render-mode run-lp down-lp: export COMPOSE_PROFILES = mcp
+# Benchmarks use the same compose file without the mcp profile, so the MCP is excluded there.
+run run-render-mode run-lp: export COMPOSE_PROFILES = mcp$(if $(VLM_PROFILE),$(comma)$(VLM_PROFILE))
+benchmark benchmark-stream-density benchmark-quickstart: export COMPOSE_PROFILES = $(VLM_PROFILE)
+# All profiles, so containers left by either a VLM or non-VLM run are removed.
+down-lp: export COMPOSE_PROFILES = mcp,vlm
 
 # Check the display first in render mode so a bad DISPLAY fails before submodule and video downloads.
 run-lp: $(if $(filter-out 0,$(RENDER_MODE)),validate-display) validate_workload_mapping update-submodules download-sample-videos

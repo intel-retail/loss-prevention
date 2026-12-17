@@ -87,7 +87,7 @@ make run-lp CAMERA_STREAM=camera_to_workload_asc_age_verification.json \
 
 `run-lp` (and `make run`) enable the profile, so one `docker compose up` starts the MCP after the
 pipeline; `make down-lp` stops it with the rest of the stack. `make benchmark` and
-`make benchmark-stream-density` run the file without the profile, so the MCP
+`make benchmark-stream-density` run the file without the `mcp` profile, so the MCP
 never adds load to measurements and its log survives their `down --volumes`. There is
 no wait or import step: a background watcher inside the MCP service streams
 results written after it starts into the log every few seconds while the

@@ -1,4 +1,4 @@
-FROM intel/dlstreamer:2026.3.0-ubuntu24-rc1
+FROM intel/dlstreamer:2026.3.0-ubuntu24
 USER root
 WORKDIR /
 RUN apt-get update && apt-get install -y python3-pip
@@ -11,6 +11,7 @@ COPY configs/ /home/pipeline-server/configs/
 #COPY performance-tools/sample-media /home/pipeline-server/sample-media
 COPY src/create-pipeline.sh scripts/
 COPY src/run-pipeline.sh scripts/
+COPY src/run-vlm-pipeline.sh scripts/
 COPY src/person_reid.py /home/pipeline-server/src/
 COPY src/gst-pipeline-generator.py scripts/
 COPY src/res/* res/
@@ -19,7 +20,7 @@ COPY src/res/* res/
 COPY ../lp-vlm/src/pipeline/* /home/pipeline-server/lp-vlm/gvapython/
 
 RUN chmod +x scripts/create-pipeline.sh
-RUN chmod +x scripts/run-pipeline.sh
+RUN chmod +x scripts/run-pipeline.sh scripts/run-vlm-pipeline.sh
 RUN chmod +x /home/pipeline-server/lp-vlm/gvapython/vlm_od_pipeline.sh
 
 ENTRYPOINT ["/bin/bash", "-c", "scripts/run-pipeline.sh"]
