@@ -31,6 +31,8 @@ services:
   rabbitmq:
     image: rabbitmq:3-management
     container_name: rabbitmq
+    # Only the VLM services publish to or consume from RabbitMQ.
+    profiles: ["vlm"]
     ports:
       - "5672:5672" # AMQP port
       - "15672:15672" # Management UI port
@@ -48,6 +50,8 @@ services:
 
   minio-service:
     image: chainguard/minio@sha256:cb84dfa704c648c4b14858aa288576bb1cf756a9b326112a0934db00e87d0bb8
+    # Only the VLM services store frames and results in MinIO.
+    profiles: ["vlm"]
     ports:
       - "${MINIO_API_HOST_PORT}:80"
       - "${MINIO_CONSOLE_HOST_PORT}:81"
@@ -104,6 +108,8 @@ services:
   ovms-vlm:
     image: ${OVMS_IMAGE:-openvino/model_server:2026.3.1-gpu}
     container_name: ovms-vlm
+    # Enabled by the Makefile only when the camera config maps an lp_vlm workload.
+    profiles: ["vlm"]
     group_add:
       - video
       - ${RENDER_GROUP_ID:-1002}
@@ -160,6 +166,7 @@ services:
   # --- main services ---
   lp-vlm-workload-handler:
     container_name: lp-vlm-workload-handler
+    profiles: ["vlm"]
     build:
       context: ../lp-vlm/src
       dockerfile: Dockerfile.consumer
@@ -230,7 +237,9 @@ services:
 
   vlm-pipeline-runner:
     container_name: vlm-pipeline-runner
+    profiles: ["vlm"]
     image: intel/pipeline-runner-lp:${LP_TAG}
+    entrypoint: ["/bin/bash", "scripts/run-vlm-pipeline.sh"]
     #user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     shm_size: '512m'
     ulimits:
@@ -321,7 +330,6 @@ services:
       - HTTPS_PROXY=${HTTPS_PROXY}
       - http_proxy=${http_proxy}
       - https_proxy=${https_proxy}
-      - VLM_WORKLOAD_ENABLED=0
       - VIDEO_NAME=${VIDEO_NAME:-}
       - LP_IP=${LP_IP}
       - ROI_COORDINATES=${ROI_COORDINATES:-}
@@ -377,6 +385,7 @@ services:
         condition: service_started
       vlm-pipeline-runner:
         condition: service_started
+        required: false
     ports:
       - "${LP_MCP_PORT:-9100}:9100"
     environment:
