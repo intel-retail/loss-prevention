@@ -23,9 +23,7 @@ echo "################# Using number of pipelines: $num_of_pipelines ###########
 
 # First, create the pipeline
 echo "################# Step 1: Creating Pipeline ###################"
-bash "$(dirname "$0")/create-pipeline.sh" "$pipelines_dir" "$pipeline_file_name" "$num_of_pipelines"
-
-if [ $? -ne 0 ]; then
+if ! bash "$(dirname "$0")/create-pipeline.sh" "$pipelines_dir" "$pipeline_file_name" "$num_of_pipelines"; then
     echo "################# ERROR: Pipeline creation failed ###################"
     exit 1
 fi
